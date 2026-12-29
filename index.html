@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="カラーカード">
 <meta name="theme-color" content="#fff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#17151d" media="(prefers-color-scheme:dark)">
-<link rel="apple-touch-icon" href="icon-card-180.png"><link rel="icon" href="icon-card-180.png"><link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-fan-180.png"><link rel="icon" href="icon-fan-180.png"><link rel="manifest" href="manifest.json">
 <script>
 // Home-screen icon chosen by the viewer: kept only in this browser, applied before iOS reads the page's icon
 try{const u=localStorage.getItem('nijinana-colorcards-icon');if(/^data:image\/png;base64,[\w+/=]+$/.test(u||'')){document.querySelector('[rel=apple-touch-icon]').href=u;document.querySelector('[rel=manifest]').remove();window.customIcon=u}}catch{}
@@ -55,7 +55,7 @@ footer{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;align-ite
 </style></head><body>
 <header><h1>カラーカード</h1><button class="b" id="undo">取り消す</button><button class="b" id="mode"></button><button class="b" id="new">配り直す</button></header>
 <main id="m"></main>
-<footer id="foot"><img id="iconimg" alt="今のアイコン" src="icon-card-180.png"><button class="t" id="iconpick">アイコンの画像を選ぶ</button><button class="t" id="iconreset" hidden>元のアイコン</button><p id="iconnote" aria-live="polite" hidden></p></footer>
+<footer id="foot"><img id="iconimg" alt="今のアイコン" src="icon-fan-180.png"><button class="t" id="iconpick">アイコンの画像を選ぶ</button><button class="t" id="iconreset" hidden>元のアイコン</button><p id="iconnote" aria-live="polite" hidden></p></footer>
 <input type="file" id="file" accept="image/*" hidden><input type="file" id="iconfile" accept="image/*" hidden>
 <script>
 {
