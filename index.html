@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>にじななカラーカード</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="カラーカード">
+<meta name="theme-color" content="#fff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#17151d" media="(prefers-color-scheme:dark)">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17151d);--ink:light-dark(#1d1b26,#f6f4fa);--sub:light-dark(#5d596b,#b9b4c8);--soft:light-dark(#efedf3,#2a2734);--back:#2b2838}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:var(--bg);color:var(--ink);font:500 16px/1.4 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;display:flex;flex-direction:column;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+header{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 16px}
+h1{font-size:17px;font-weight:800;margin:0 auto 0 0}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+button:focus-visible{outline:3px solid #1c8ede;outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+.b{min-height:44px;padding:0 14px;border-radius:22px;background:var(--soft);font-weight:800;font-size:15px}
+.go{background:var(--ink);color:var(--bg)}
+main{flex:1;display:flex;flex-direction:column;width:100%;max-width:600px;margin:auto}
+section{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:8px;padding:6px 16px 12px}
+.two section:first-child{transform:rotate(180deg);border-top:2px solid var(--soft)}
+svg{display:block;width:100%;height:min(27vh,190px)}
+.off{stroke:var(--soft)}path{transition:stroke .4s}
+text{fill:var(--ink);font-weight:800;text-anchor:middle}
+.row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.line{max-width:470px;margin:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.line .c{width:min(20vw,12vh,104px)}
+.two .line{max-width:none;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.two .line .c{width:auto}
+.c,.gap{aspect-ratio:5/7;border-radius:12%/9%;display:grid;place-content:center;text-align:center;font-weight:800;line-height:1.05;transition:transform .15s}
+.row .c,.row .gap{aspect-ratio:1/1;border-radius:10px;min-height:44px;width:100%}
+.gap{border:2px dashed var(--soft)}
+.c b{font-size:26px;display:block}.c span{font-size:14px}
+.two .c b,.row .c b{font-size:20px}
+.down{background:radial-gradient(circle at 50% 100%,var(--back) 26%,#8a3fa8 26% 32%,#2b3fa0 32% 38%,#1c8ede 38% 44%,#1fa84a 44% 50%,#ffd400 50% 56%,#f58220 56% 62%,#e5322d 62% 68%,var(--back) 68%);border:3px solid light-dark(#fff,#4a465b);box-shadow:0 2px 5px #0005}
+.sel{transform:translateY(-8px);outline:4px solid var(--ink);outline-offset:2px}
+.new{animation:f .35s}@keyframes f{from{transform:scaleX(0)}}
+.hasback .down{background:var(--img) center/cover}
+.t{min-height:44px;margin:-12px 0 -8px;padding:0 4px;text-decoration:underline;font-size:14px;font-weight:500}
+h2 span:last-child:not(:first-child){white-space:nowrap}
+h2{font-size:15px;margin:0;display:flex;align-items:center;justify-content:space-between;font-weight:800}
+.bar{min-height:78px;text-align:center}.bar p{margin:0 0 6px;min-height:22px;font-size:15px}
+.bar div{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+@media(max-width:480px){h1{position:absolute;clip-path:inset(50%)}header{justify-content:flex-end}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><h1>カラーカード</h1><button class="b" id="undo">取り消す</button><button class="b" id="mode"></button><button class="b" id="new">配り直す</button></header>
+<main id="m"></main>
+<input type="file" id="file" accept="image/*" hidden>
+<script>
+{
+const C=[['R','赤','#e5322d','#fff'],['O','橙','#f58220','#1d1b26'],['Y','黄','#ffd400','#1d1b26'],['G','緑','#14803a','#fff'],['B','青','#1676c4','#fff'],['I','藍','#2b3fa0','#fff'],['V','紫','#8a3fa8','#fff']];
+const KEY='nijinana-colorcards-1',$=i=>document.getElementById(i);
+// card: {c: color index, s: 0 face down, 1 face up in line, 2 in rainbow area}
+const deal=()=>{const a=[0,1,2,3,4,5,6];for(let i=6;i;i--){const r=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[a[i],a[r]]=[a[r],a[i]]}return a.map(c=>({c,s:0}))};
+let S,sel=[-1,-1],fresh=null;
+const ok=d=>d&&(d.n===1||d.n===2)&&Array.isArray(d.p)&&d.p.length===2&&d.p.every(l=>Array.isArray(l)&&l.length===7)&&Array.isArray(d.h);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+// Card-back picture: chosen by the viewer, kept only in this browser
+const BK=KEY+'-back';let back='',note='';
+const setBack=u=>{back=u;document.body.classList.toggle('hasback',!!u);document.body.style.setProperty('--img',u?`url("${u}")`:'none')};
+try{const u=localStorage.getItem(BK);if(/^data:image\/jpeg;base64,[\w+/=]+$/.test(u||''))setBack(u)}catch{}
+$('file').onchange=e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const url=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{
+    const w=Math.min(im.width,im.height*5/7),h=w*7/5,c=document.createElement('canvas');c.width=400;c.height=560;
+    c.getContext('2d').drawImage(im,(im.width-w)/2,(im.height-h)/2,w,h,0,0,400,560);URL.revokeObjectURL(url);
+    const u=c.toDataURL('image/jpeg',.85);note='';setBack(u);
+    try{localStorage.setItem(BK,u)}catch{note='保存できず、今回だけ反映'}
+    draw();
+  };
+  im.onerror=()=>{URL.revokeObjectURL(url);note='読めない画像。選び直す';draw()};
+  im.src=url;
+};
+const push=()=>{S.h.push(JSON.stringify(S.p));if(S.h.length>40)S.h.shift()};
+const count=p=>S.p[p].filter(k=>k.s===2).length;
+const face=(k,cls,at)=>`<button class="c ${cls}" ${at} style="background:${C[k.c][2]};color:${C[k.c][3]}" aria-label="${C[k.c][1]}"><b>${C[k.c][0]}</b><span>${C[k.c][1]}</span></button>`;
+const arc=p=>`<svg viewBox="0 0 360 182" role="img" aria-label="にじエリア ${count(p)}色">${C.map((c,i)=>{const r=170-i*16,on=S.p[p].some(k=>k.c===i&&k.s===2);return `<path d="M${180-r} 180A${r} ${r} 0 0 1 ${180+r} 180" fill="none" stroke-width="16.5" ${on?`style="stroke:${c[2]}"`:'class="off"'}/>`}).join('')}<text x="180" y="172" font-size="44">${count(p)}<tspan font-size="22">/7</tspan></text></svg>`;
+function board(p){
+  const L=S.p[p],i=sel[p],k=L[i],n=count(p),end=S.n===2&&count(1-p)===7;
+  let msg='相手がコールしたカードをタップ',btn='';
+  if(n===7)msg='7色そろったので、この盤の持ち主の負け';
+  else if(end)msg='相手の虹が完成したので勝ち';
+  if(k){
+    const nm=`${C[k.c][1]}(${C[k.c][0]})`;
+    if(k.s===0){msg='このカードでよければ表にする';btn=`<button class="b go" data-a="up" data-p="${p}">表にする</button><button class="b" data-a="no" data-p="${p}">やめる</button>`}
+    else if(k.s===1){msg=`${nm}。コールしたライバーに同じ色がある？`;btn=`<button class="b go" data-a="hit" data-p="${p}">ある：にじエリアへ</button><button class="b" data-a="no" data-p="${p}">ない：残す</button>`}
+    else{msg=`${nm}はにじエリアにある`;btn=`<button class="b" data-a="back" data-p="${p}">カラーラインに戻す</button><button class="b" data-a="no" data-p="${p}">閉じる</button>`}
+  }
+  const at=j=>`id="c${p}-${j}" data-p="${p}" data-j="${j}"`,cls=j=>(j===i?'sel ':'')+(fresh===p+'-'+j?'new':'');
+  return `<section>${S.n===1?arc(p):''}
+  <div><h2><span>にじエリア</span>${S.n===2?`<span>${n}/7</span>`:''}</h2><div class="row">${C.map((c,x)=>{const j=L.findIndex(q=>q.c===x);return L[j].s===2?face(L[j],cls(j),at(j)):'<div class="gap"></div>'}).join('')}</div></div>
+  <div><h2><span>カラーライン</span>${S.n===1?`<span>${back?'<button class="t" id="unback">元の裏面</button> ':''}<button class="t" id="pick">${note||'裏面の画像を選ぶ'}</button></span>`:''}</h2><div class="line">${L.map((q,j)=>q.s===2?'<div class="c gap"></div>':q.s===1?face(q,cls(j),at(j)):`<button class="c down ${cls(j)}" ${at(j)} aria-label="裏向き ${j+1}枚目"></button>`).join('')}</div></div>
+  <div class="bar"><p aria-live="polite">${msg}</p><div>${btn}</div></div></section>`;
+}
+function draw(){
+  const f=document.activeElement?.id;
+  $('m').className=S.n===2?'two':'';
+  $('m').innerHTML=S.n===2?board(1)+board(0):board(0);
+  $('mode').textContent=S.n===2?'1人用へ':'2人用へ';
+  $('undo').disabled=!S.h.length;fresh=null;
+  if(f)$(f)?.focus({preventScroll:true});
+  save();
+}
+$('m').onclick=e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='pick')return $('file').click();
+  if(t.id==='unback'){setBack('');note='';try{localStorage.removeItem(BK)}catch{}return draw()}
+  const p=+t.dataset.p,a=t.dataset.a;
+  if(a){
+    const j=sel[p],k=S.p[p][j];
+    if(a==='no')sel[p]=-1;
+    else if(k){push();if(a==='up')k.s=1;if(a==='hit'){k.s=2;sel[p]=-1}if(a==='back'){k.s=1;sel[p]=-1}fresh=p+'-'+j}
+  }else{const j=+t.dataset.j;sel[p]=sel[p]===j?-1:j}
+  draw();
+};
+$('undo').onclick=()=>{if(S.h.length){S.p=JSON.parse(S.h.pop());sel=[-1,-1];draw()}};
+$('new').onclick=()=>{push();S.p=[deal(),deal()];sel=[-1,-1];draw()};
+$('mode').onclick=()=>{S.n=3-S.n;sel=[-1,-1];draw()};
+const start=d=>{let o;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}S=ok(d)?d:ok(o)?o:{n:1,p:[deal(),deal()],h:[]};draw()};
+start();
+if(location.protocol==='https:')navigator.serviceWorker?.register('sw.js').catch(()=>{});
+}
+</script></body></html>
