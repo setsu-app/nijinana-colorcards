@@ -41,6 +41,7 @@ text{fill:var(--ink);font-weight:800;text-anchor:middle}
 .two .c b,.row .c b{font-size:20px}
 .down{background:radial-gradient(circle at 50% 100%,var(--back) 26%,#8a3fa8 26% 32%,#2b3fa0 32% 38%,#1c8ede 38% 44%,#1fa84a 44% 50%,#ffd400 50% 56%,#f58220 56% 62%,#e5322d 62% 68%,var(--back) 68%);border:3px solid #fff;box-shadow:0 2px 5px #0005}
 .sel{transform:translateY(-8px);outline:4px solid var(--ink);outline-offset:2px}
+.tag{display:block;background:#fffd;color:#1d1b26;border-radius:6px;margin-top:3px;padding:0 3px}.c .tag{font-size:13px}
 .new{animation:f .35s}@keyframes f{from{transform:scaleX(0)}}
 .hasback .down{background:var(--img) center/cover}
 .t{min-height:44px;margin:-12px 0 -8px;padding:0 4px;text-decoration:underline;font-size:14px;font-weight:500}
@@ -91,7 +92,9 @@ const C=[['R','赤','#e5322d','#fff'],['O','橙','#f58220','#1d1b26'],['Y','黄'
 const KEY='nijinana-colorcards-1',$=i=>document.getElementById(i);
 // card: {c: color index, s: 0 face down, 1 face up in line, 2 in rainbow area}
 const deal=()=>{const a=[0,1,2,3,4,5,6];for(let i=6;i;i--){const r=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[a[i],a[r]]=[a[r],a[i]]}return a.map(c=>({c,s:0}))};
-let S,sel=[-1,-1],fresh=null;
+// S.o[p]: end-of-game view, every card of board p shown in its original place
+let S,sel=[-1,-1],fresh=null,ask=[false,false];
+const reset=()=>{sel=[-1,-1];ask=[false,false];S.o=[false,false]};
 const ok=d=>d&&(d.n===1||d.n===2)&&Array.isArray(d.p)&&d.p.length===2&&d.p.every(l=>Array.isArray(l)&&l.length===7)&&Array.isArray(d.h);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 // Card-back picture: chosen by the viewer, kept only in this browser
@@ -136,7 +139,11 @@ function board(p){
   let msg='相手がコールしたカードをタップ',btn='';
   if(n===7)msg='7色そろったので、この盤の持ち主の負け';
   else if(end)msg='相手の虹が完成したので勝ち';
-  if(k){
+  const open=S.o[p];
+  if(open)msg='最初の並び。札は終わったときの状態';
+  else if(ask[p]){msg='裏向きのカードも全部見せる？';btn=`<button class="b go" data-a="open" data-p="${p}">全部開く</button><button class="b" data-a="no" data-p="${p}">やめる</button>`}
+  else if(n===7||end)btn=`<button class="b go" data-a="open" data-p="${p}">全部開いて並びを見る</button>`;
+  if(k&&!open&&!ask[p]){
     const nm=`${C[k.c][1]}(${C[k.c][0]})`;
     if(k.s===0){msg='このカードでよければ表にする';btn=`<button class="b go" data-a="up" data-p="${p}">表にする</button><button class="b" data-a="no" data-p="${p}">やめる</button>`}
     else if(k.s===1){msg=`${nm}。コールしたライバーに同じ色がある？`;btn=`<button class="b go" data-a="hit" data-p="${p}">ある：にじエリアへ</button><button class="b" data-a="no" data-p="${p}">ない：残す</button>`}
@@ -145,7 +152,7 @@ function board(p){
   const at=j=>`id="c${p}-${j}" data-p="${p}" data-j="${j}"`,cls=j=>(j===i?'sel ':'')+(fresh===p+'-'+j?'new':'');
   return `<section>${S.n===1?arc(p):''}
   <div><h2><span>にじエリア</span>${S.n===2?`<span>${n}/7</span>`:''}</h2><div class="row">${C.map((c,x)=>{const j=L.findIndex(q=>q.c===x);return L[j].s===2?face(L[j],cls(j),at(j)):'<div class="gap"></div>'}).join('')}</div></div>
-  <div><h2><span>カラーライン</span>${S.n===1?`<span>${back?'<button class="t" id="unback">元の裏面</button> ':''}<button class="t" id="pick">${note||'裏面の画像を選ぶ'}</button></span>`:''}</h2><div class="line">${L.map((q,j)=>q.s===2?'<div class="c gap"></div>':q.s===1?face(q,cls(j),at(j)):`<button class="c down ${cls(j)}" ${at(j)} aria-label="裏向き ${j+1}枚目"></button>`).join('')}</div></div>
+  <div><h2><span>カラーライン</span><span><button class="t" data-a="${open?'close':'ask'}" data-p="${p}">${open?'元の表示に戻す':'全部開く'}</button>${S.n===1&&!open?` ${back?'<button class="t" id="unback">元の裏面</button> ':''}<button class="t" id="pick">${note||'裏面を選ぶ'}</button>`:''}</span></h2><div class="line">${L.map((q,j)=>open?`<div class="c" style="background:${C[q.c][2]};color:${C[q.c][3]}"><b>${C[q.c][0]}</b><span>${C[q.c][1]}</span><span class="tag">${['裏','表','にじ'][q.s]}</span></div>`:q.s===2?'<div class="c gap"></div>':q.s===1?face(q,cls(j),at(j)):`<button class="c down ${cls(j)}" ${at(j)} aria-label="裏向き ${j+1}枚目"></button>`).join('')}</div></div>
   <div class="bar"><p aria-live="polite">${msg}</p><div>${btn}</div></div></section>`;
 }
 function draw(){
@@ -164,15 +171,17 @@ $('m').onclick=e=>{
   const p=+t.dataset.p,a=t.dataset.a;
   if(a){
     const j=sel[p],k=S.p[p][j];
-    if(a==='no')sel[p]=-1;
+    if(a==='no'){sel[p]=-1;ask[p]=false}
+    else if(a==='ask'){sel[p]=-1;ask[p]=true}
+    else if(a==='open'||a==='close'){sel[p]=-1;ask[p]=false;S.o[p]=a==='open'}
     else if(k){push();if(a==='up')k.s=1;if(a==='hit'){k.s=2;sel[p]=-1}if(a==='back'){k.s=1;sel[p]=-1}fresh=p+'-'+j}
-  }else{const j=+t.dataset.j;sel[p]=sel[p]===j?-1:j}
+  }else{const j=+t.dataset.j;ask[p]=false;S.o[p]=false;sel[p]=sel[p]===j?-1:j}
   draw();
 };
-$('undo').onclick=()=>{if(S.h.length){S.p=JSON.parse(S.h.pop());sel=[-1,-1];draw()}};
-$('new').onclick=()=>{push();S.p=[deal(),deal()];sel=[-1,-1];draw()};
-$('mode').onclick=()=>{S.n=3-S.n;sel=[-1,-1];draw()};
-const start=d=>{let o;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}S=ok(d)?d:ok(o)?o:{n:1,p:[deal(),deal()],h:[]};draw()};
+$('undo').onclick=()=>{if(S.h.length){S.p=JSON.parse(S.h.pop());reset();draw()}};
+$('new').onclick=()=>{push();S.p=[deal(),deal()];reset();draw()};
+$('mode').onclick=()=>{S.n=3-S.n;sel=[-1,-1];ask=[false,false];draw()};
+const start=d=>{let o;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}S=ok(d)?d:ok(o)?o:{n:1,p:[deal(),deal()],h:[]};if(!Array.isArray(S.o))S.o=[false,false];draw()};
 start();
 if(location.protocol==='https:')navigator.serviceWorker?.register('sw.js').catch(()=>{});
 }
