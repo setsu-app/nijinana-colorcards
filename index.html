@@ -51,6 +51,34 @@ footer{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;align-ite
 .bar{min-height:78px;text-align:center}.bar p{margin:0 0 6px;min-height:22px;font-size:15px}
 .bar div{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 @media(max-width:480px){h1{position:absolute;clip-path:inset(50%)}header{justify-content:flex-end}}
+/* Wide screens (iPad, landscape phone): seven cards in one row, sized to fit the height */
+@media(min-width:600px){
+main{max-width:1000px}
+.line,.two .line{max-width:none;margin:0;display:grid;grid-template-columns:repeat(7,min((100% - 72px)/7,var(--cw)));gap:12px;justify-content:center;--cw:20vh}
+.line .c,.two .line .c{width:auto}
+.row{grid-template-columns:repeat(7,min((100% - 72px)/7,var(--rw)));gap:12px;justify-content:center;--rw:11vh}
+.two .line{--cw:11.5vh}.two .row{--rw:7vh}
+svg{height:min(30vh,320px)}
+}
+@media(min-width:600px) and (min-height:501px){.line .c b{font-size:36px}.line .c span{font-size:18px}.two .line .c b{font-size:28px}}
+/* Landscape phone: rainbow beside its area, message beside the buttons */
+@media(min-width:560px) and (max-height:500px){
+header{padding-block:4px 0}.b{padding:0 12px}
+main{max-width:none}
+section{padding-block:2px 4px;gap:4px}
+main:not(.two) section{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 20px;align-content:space-evenly}
+main:not(.two) section>:nth-child(n+3){grid-column:1/-1}
+svg{height:76px}
+.row{grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.row .c,.row .gap{aspect-ratio:auto;height:46px;min-height:0}
+.line{--cw:25vh}
+main:not(.two) .bar{min-height:44px;display:flex;gap:16px;align-items:center;justify-content:center}main:not(.two) .bar p{margin:0}
+.t{margin-block:-14px -10px}
+main.two{flex-direction:row}
+.two section{gap:2px}.two section:first-child{border:0;border-left:2px solid var(--soft)}
+.two .line,.two .row{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.two .c b,.row .c b{font-size:17px}.two .c span,.row .c span{font-size:13px}
+.two .bar{min-height:70px}.two .bar p{margin:0 0 2px}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <header><h1>カラーカード</h1><button class="b" id="undo">取り消す</button><button class="b" id="mode"></button><button class="b" id="new">配り直す</button></header>
